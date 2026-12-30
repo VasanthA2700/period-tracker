@@ -7,9 +7,11 @@ import { DropIcon } from "./day-sheet";
 export function Onboarding({
   today,
   onDone,
+  onRestore,
 }: {
   today: Day;
   onDone: (lastStart: Day, cycleLength: number, periodLength: number) => void;
+  onRestore: () => void;
 }) {
   const [start, setStart] = useState<Day>(addDays(today, -10));
   const [cycle, setCycle] = useState(28);
@@ -68,6 +70,9 @@ export function Onboarding({
         className="mt-auto w-full rounded-2xl bg-rose-500 py-4 font-medium text-white shadow-lg shadow-rose-500/25 active:scale-[.98]"
       >
         Start tracking
+      </button>
+      <button onClick={onRestore} className="mt-2 w-full py-3 text-sm font-medium text-stone-500">
+        I have a backup
       </button>
     </main>
   );
