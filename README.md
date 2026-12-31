@@ -48,6 +48,12 @@ npm run check-types
 npm run build
 ```
 
+## Google Drive backup (optional)
+
+With `NEXT_PUBLIC_GOOGLE_CLIENT_ID` set in Vercel, Settings shows **Sign in with Google**. The log is encrypted on the device (AES-GCM, key from the user's backup password via PBKDF2) and saved to the hidden app folder of the user's own Google Drive. Nothing is stored on our side, and the client ID is public. One Google Cloud OAuth client can serve all our apps: add each app's address under Authorized JavaScript origins. Only scope: `https://www.googleapis.com/auth/drive.appdata`. No redirect URIs.
+
+`src/lib/backup-config.ts` is the only backup file specific to this app; the rest are shared with the other apps.
+
 ## Ideas for later
 
-Reminders before a period is due, pill and contraception tracking, basal temperature and ovulation test logs, pregnancy mode, optional encrypted sync between devices, partner sharing, and export as a PDF for a doctor.
+Reminders before a period is due, pill and contraception tracking, basal temperature and ovulation test logs, pregnancy mode, live sync between devices, partner sharing, and export as a PDF for a doctor.

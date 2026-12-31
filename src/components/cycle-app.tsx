@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { addDays, Day, formatLong, toDay } from "@/lib/dates";
 import {
+  AppData,
   EMPTY_DATA,
   endPeriod,
   periodDays,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/cycle";
 import { hasPin } from "@/lib/lock";
 import { useAppData } from "@/lib/store";
+import { scheduleAutoBackup } from "@/lib/cloud-backup";
 import { Calendar } from "./calendar";
 import { DaySheet } from "./day-sheet";
 import { Insights } from "./insights";
@@ -81,13 +83,23 @@ export function CycleApp() {
   const [tab, setTab] = useState<Tab>("today");
   const [openDay, setOpenDay] = useState<Day | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const lastSeen = useRef<AppData | null>(null);
+
+  // Back up to Google Drive a few seconds after each change (not on first load).
+  useEffect(() => {
+    if (!data) return;
+    if (lastSeen.current && lastSeen.current !== data) scheduleAutoBackup(data);
+    lastSeen.current = data;
+  }, [data]);
 
   if (!data || !today || locked === null) return <Loading />;
   if (locked) return <LockScreen onUnlock={unlock} />;
 
   if (data.periods.length === 0)
     return (
+      <>
       <Onboarding
+        onRestore={() => setShowSettings(true)}
         today={today}
         onDone={(start, cycleLength, periodLength) =>
           update((d) => {
@@ -100,6 +112,24 @@ export function CycleApp() {
           })
         }
       />
+      {showSettings && (
+        <Settings
+          data={data}
+          today={today}
+          onSettings={(patch) => update((x) => ({ ...x, settings: { ...x.settings, ...patch } }))}
+          onImport={(d) => {
+            // Restoring leaves the welcome screen; close settings so the restored log shows.
+            update(() => d);
+            setShowSettings(false);
+          }}
+          onDeleteAll={() => {
+            update(() => EMPTY_DATA);
+            setShowSettings(false);
+          }}
+          onClose={() => setShowSettings(false)}
+        />
+      )}
+      </>
     );
 
   const s = status(data, today);

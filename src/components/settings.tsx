@@ -4,6 +4,7 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { AppData, parseBackup, Settings as CycleSettings } from "@/lib/cycle";
 import { clearPin, hasPin, setPin } from "@/lib/lock";
 import { ThemeChoice, useTheme } from "@/lib/store";
+import { DriveBackup } from "./drive-backup";
 import { Sheet } from "./sheet";
 
 function Stepper({
@@ -200,13 +201,13 @@ export function Settings({
 
       <section className="mt-6 space-y-2">
         <h3 className={h3}>Your data</h3>
-        <p className="text-sm text-stone-500">Save a backup now and then, and restore it on a new phone.</p>
+        <p className="text-sm text-stone-500">Your log is kept on this device. You can also download a backup file and restore it on a new phone.</p>
         <div className="grid grid-cols-2 gap-2 text-sm font-medium">
           <button onClick={exportData} className="rounded-xl bg-stone-100 py-3 dark:bg-stone-800">
-            Save backup
+            Download backup
           </button>
           <button onClick={() => fileRef.current?.click()} className="rounded-xl bg-stone-100 py-3 dark:bg-stone-800">
-            Restore backup
+            Restore from file
           </button>
           <input
             ref={fileRef}
@@ -247,6 +248,8 @@ export function Settings({
         )}
         {message && <p className="text-sm text-emerald-700 dark:text-emerald-400">{message}</p>}
       </section>
+
+      <DriveBackup data={data} onRestore={onImport} />
     </Sheet>
   );
 }
